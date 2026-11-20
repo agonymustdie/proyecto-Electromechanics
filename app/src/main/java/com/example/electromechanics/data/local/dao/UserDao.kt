@@ -12,7 +12,16 @@ interface UserDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun registerUser(user: UserEntity)
 
-    @Query("SELECT * FROM users WHERE rut = :rut LIMIT 1")
+    @Query("""
+    SELECT * FROM users
+    WHERE UPPER(
+        REPLACE(REPLACE(REPLACE(TRIM(rut), '.', ''), '-', ''), ' ', '')
+    ) = UPPER(
+        REPLACE(REPLACE(REPLACE(TRIM(:rut), '.', ''), '-', ''), ' ', '')
+    )
+    ORDER BY CASE WHEN rut = :rut THEN 0 ELSE 1 END, id ASC
+    LIMIT 1
+""")
     suspend fun getUserByRut(rut: String): UserEntity?
 }
 

@@ -10,6 +10,7 @@ import com.example.electromechanics.ui.screen.LoginScreen
 import com.example.electromechanics.ui.screen.Register
 import com.example.electromechanics.ui.screen.ReporteScreen
 import com.example.electromechanics.ui.screen.Start
+import com.example.electromechanics.ui.screen.AdminScreen
 
 object Routes {
     const val LOGIN = "login"
@@ -18,6 +19,7 @@ object Routes {
     const val HOME = "home"
     const val REPORTE = "reporte"
     const val JORNADA = "jornada"
+    const val ADMIN = "admin"
 }
 
 @Composable
@@ -46,9 +48,20 @@ fun AppNavigation() {
                 onNavigateToRegister = {
                     navController.navigate(Routes.REGISTER)
                 },
-                onLoginSuccess = {
-                    navController.navigate(Routes.HOME) {
-                        popUpTo(Routes.LOGIN) { inclusive = true }
+                onLoginSuccess = { rol ->
+                    val destino = when (rol.uppercase()) {
+                        "ADMINISTRADOR" -> Routes.ADMIN
+                        "EMPLEADO" -> Routes.HOME
+                        else -> null
+                    }
+
+                    if (destino != null) {
+                        navController.navigate(destino) {
+                            popUpTo(Routes.START) {
+                                inclusive = true
+                            }
+                            launchSingleTop = true
+                        }
                     }
                 }
             )
@@ -85,7 +98,25 @@ fun AppNavigation() {
                 }
             )
         }
-
+        composable(Routes.ADMIN) {
+            AdminScreen(
+                onEmpleadosClick = {},
+                onJornadasClick = {
+                    navController.navigate(Routes.JORNADA)
+                },
+                onReportesClick = {
+                    navController.navigate(Routes.REPORTE)
+                },
+                onCerrarSesion = {
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(Routes.ADMIN) {
+                            inclusive = true
+                        }
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
         composable(Routes.REPORTE) {
             ReporteScreen(
                 onVolver = {

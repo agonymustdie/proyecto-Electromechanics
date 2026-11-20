@@ -38,9 +38,9 @@ import com.example.electromechanics.ui.viewmodel.LoginViewModel
 @Composable
 fun LoginScreen(
     onNavigateToRegister: () -> Unit,
-    onLoginSuccess: () -> Unit,
+    onLoginSuccess: (String) -> Unit,
     viewModel: LoginViewModel = viewModel()
-) {
+){
     val state = viewModel.uiState
     val context = LocalContext.current
 
@@ -110,9 +110,14 @@ fun LoginScreen(
 
             Button(
                 onClick = {
-                    viewModel.onLoginClick(context){
-                        Toast.makeText(context, "Inicio de sesión exitoso" , Toast.LENGTH_SHORT).show()
-                        onLoginSuccess()
+                    viewModel.onLoginClick(context) { rol ->
+                        Toast.makeText(
+                            context,
+                            "Inicio de sesión exitoso",
+                            Toast.LENGTH_SHORT
+                        ).show()
+
+                        onLoginSuccess(rol)
                     }
                 },
                 modifier = Modifier

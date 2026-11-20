@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.electromechanics.data.database.AppDatabase
 import com.example.electromechanics.model.LoginModel
 import kotlinx.coroutines.launch
+import com.example.electromechanics.util.RutValidator
 class LoginViewModel : ViewModel() {
 
     var uiState by mutableStateOf(LoginModel())
@@ -28,12 +29,17 @@ class LoginViewModel : ViewModel() {
         errorMessage = null
     }
 
-    fun onLoginClick(context: Context, onSuccess: () -> Unit) {
+    fun onLoginClick(context: Context, onSuccess: (String) -> Unit) {
         val rut = uiState.rut.trim()
         val password = uiState.password.trim()
 
-        if (rut.isBlank() || password.isBlank())  {
-            errorMessage = "Ingrese rut y contraseña "
+        if (rut.isBlank() || password.isBlank()) {
+            errorMessage = "Ingrese RUT y contraseña"
+            return
+        }
+
+        if (!RutValidator.validarRut(rut)) {
+            errorMessage = "El RUT ingresado no es válido"
             return
         }
 
@@ -43,12 +49,11 @@ class LoginViewModel : ViewModel() {
 
             if (user != null && user.password == password) {
                 errorMessage = null
-                onSuccess()
+                onSuccess(user.rol)
             } else {
-                errorMessage = "Rut o contraseña incorrectos"
+                errorMessage = "RUT o contraseña incorrectos"
             }
         }
-
-
     }
+
 }
