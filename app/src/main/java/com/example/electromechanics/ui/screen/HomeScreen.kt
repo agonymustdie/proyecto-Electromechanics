@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.electromechanics.ui.components.Footer
 import com.example.electromechanics.ui.components.Header
+import com.example.electromechanics.ui.components.WeatherCard
 
 @Composable
 fun HomeScreen(
@@ -55,6 +56,8 @@ fun HomeScreen(
                 text = "Bienvenido a tu panel de trabajo",
                 style = MaterialTheme.typography.bodyMedium
             )
+
+            WeatherCard()
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
