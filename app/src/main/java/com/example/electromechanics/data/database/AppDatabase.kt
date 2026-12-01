@@ -7,16 +7,19 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.electromechanics.data.local.dao.UserDao
+import com.example.electromechanics.data.local.dao.BorradorDao
 import com.example.electromechanics.data.local.entity.UserEntity
+import com.example.electromechanics.data.local.entity.BorradorEntity
 
 @Database(
-    entities = [UserEntity::class],
-    version = 2,
+    entities = [UserEntity::class, BorradorEntity::class],
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun userDao(): UserDao
+    abstract fun borradorDao(): BorradorDao
 
     companion object {
 
@@ -31,18 +34,30 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS borradores (
+                        usuarioId TEXT NOT NULL PRIMARY KEY,
+                        titulo TEXT NOT NULL,
+                        descripcion TEXT NOT NULL
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
+                INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
                     "Electromechanics.db"
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
-
-                INSTANCE = instance
-                instance
+                    .also { INSTANCE = it }
             }
         }
     }
