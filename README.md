@@ -296,3 +296,10 @@ Carrera: Analista Programador
 Asignatura: Desarrollo de Aplicaciones Móviles
 
 Evaluación Final Transversal
+
+## Gestión del proyecto
+
+La planificación, distribución de tareas y seguimiento
+del desarrollo se realizan mediante Trello.
+
+https://trello.com/b/60sc3ntI/proyecto-electromechanics
