@@ -6,14 +6,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.electromechanics.data.database.AppDatabase
-import com.example.electromechanics.data.local.entity.UserEntity
+import com.example.electromechanics.data.remote.ApiClient
+import com.example.electromechanics.data.remote.CredencialesRequest
+import com.example.electromechanics.data.remote.mensajeApi
 import com.example.electromechanics.model.RegisterModel
 import com.example.electromechanics.util.RutValidator
 import kotlinx.coroutines.launch
 
 class RegisterViewmodel : ViewModel() {
     var uiState by mutableStateOf(RegisterModel())
+        private set
+    var cargando by mutableStateOf(false)
         private set
 
     fun onRutChanged(rut: String) {
@@ -30,53 +33,30 @@ class RegisterViewmodel : ViewModel() {
 
     fun onRegisterClick(context: Context, onSuccess: () -> Unit) {
         val state = uiState
-
         if (state.rut.isBlank() || state.password.isBlank() || state.confirmPassword.isBlank()) {
-            uiState = uiState.copy(
-                errorMessage = "Por favor completa todos los campos."
-            )
+            uiState = uiState.copy(errorMessage = "Por favor completa todos los campos.")
             return
         }
-
         if (!RutValidator.validarRut(state.rut)) {
-            uiState = uiState.copy(
-                errorMessage = "El RUT ingresado no es válido."
-            )
+            uiState = uiState.copy(errorMessage = "El RUT ingresado no es válido.")
             return
         }
-
         if (state.password != state.confirmPassword) {
-            uiState = uiState.copy(
-                errorMessage = "Las contraseñas no coinciden."
-            )
+            uiState = uiState.copy(errorMessage = "Las contraseñas no coinciden.")
             return
         }
-
-        val rutNormalizado = state.rut
-            .replace(".", "")
-            .replace("-", "")
-            .replace(" ", "")
-            .uppercase()
-
+        if (cargando) return
+        cargando = true
         viewModelScope.launch {
-            val db = AppDatabase.getDatabase(context)
-
-            val existingUser = db.userDao().getUserByRut(rutNormalizado)
-
-            if (existingUser != null) {
-                uiState = uiState.copy(
-                    errorMessage = "El RUT ya está registrado."
-                )
-            } else {
-                val newUser = UserEntity(
-                    rut = rutNormalizado,
-                    password = state.password
-                )
-
-                db.userDao().registerUser(newUser)
-
+            try {
+                val normalizado = state.rut.replace(".", "").replace("-", "").replace(" ", "").uppercase()
+                ApiClient.usuarios.registrar(CredencialesRequest(normalizado, state.password))
                 uiState = uiState.copy(errorMessage = null)
                 onSuccess()
+            } catch (e: Exception) {
+                uiState = uiState.copy(errorMessage = mensajeApi(e))
+            } finally {
+                cargando = false
             }
         }
     }

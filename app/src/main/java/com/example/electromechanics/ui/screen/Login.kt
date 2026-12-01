@@ -109,6 +109,7 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(40.dp))
 
             Button(
+                enabled = !viewModel.cargando,
                 onClick = {
                     viewModel.onLoginClick(context) { rol ->
                         Toast.makeText(

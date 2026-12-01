@@ -11,6 +11,10 @@ import com.example.electromechanics.ui.screen.Register
 import com.example.electromechanics.ui.screen.ReporteScreen
 import com.example.electromechanics.ui.screen.Start
 import com.example.electromechanics.ui.screen.AdminScreen
+import com.example.electromechanics.ui.screen.UsuariosScreen
+import com.example.electromechanics.ui.screen.AdminJornadasScreen
+import com.example.electromechanics.ui.screen.AdminReportesScreen
+import com.example.electromechanics.data.remote.SessionManager
 
 object Routes {
     const val LOGIN = "login"
@@ -20,6 +24,9 @@ object Routes {
     const val REPORTE = "reporte"
     const val JORNADA = "jornada"
     const val ADMIN = "admin"
+    const val USUARIOS = "usuarios"
+    const val ADMIN_JORNADAS = "admin_jornadas"
+    const val ADMIN_REPORTES = "admin_reportes"
 }
 
 @Composable
@@ -50,8 +57,8 @@ fun AppNavigation() {
                 },
                 onLoginSuccess = { rol ->
                     val destino = when (rol.uppercase()) {
-                        "ADMINISTRADOR" -> Routes.ADMIN
-                        "EMPLEADO" -> Routes.HOME
+                        "SUPERVISOR" -> Routes.ADMIN
+                        "TRABAJADOR" -> Routes.HOME
                         else -> null
                     }
 
@@ -83,6 +90,7 @@ fun AppNavigation() {
         composable(Routes.HOME) {
             HomeScreen(
                 onLogout = {
+                    SessionManager.cerrarSesion()
                     navController.navigate(Routes.LOGIN) {
                         popUpTo(Routes.HOME) {
                             inclusive = true
@@ -98,16 +106,20 @@ fun AppNavigation() {
                 }
             )
         }
+
         composable(Routes.ADMIN) {
             AdminScreen(
-                onEmpleadosClick = {},
+                onEmpleadosClick = {
+                    navController.navigate(Routes.USUARIOS)
+                },
                 onJornadasClick = {
-                    navController.navigate(Routes.JORNADA)
+                    navController.navigate(Routes.ADMIN_JORNADAS)
                 },
                 onReportesClick = {
-                    navController.navigate(Routes.REPORTE)
+                    navController.navigate(Routes.ADMIN_REPORTES)
                 },
                 onCerrarSesion = {
+                    SessionManager.cerrarSesion()
                     navController.navigate(Routes.LOGIN) {
                         popUpTo(Routes.ADMIN) {
                             inclusive = true
@@ -117,6 +129,31 @@ fun AppNavigation() {
                 }
             )
         }
+
+        composable(Routes.USUARIOS) {
+            UsuariosScreen(
+                onVolver = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(Routes.ADMIN_JORNADAS) {
+            AdminJornadasScreen(
+                onVolver = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(Routes.ADMIN_REPORTES) {
+            AdminReportesScreen(
+                onVolver = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
         composable(Routes.REPORTE) {
             ReporteScreen(
                 onVolver = {
