@@ -15,6 +15,7 @@ import com.example.electromechanics.ui.screen.UsuariosScreen
 import com.example.electromechanics.ui.screen.AdminJornadasScreen
 import com.example.electromechanics.ui.screen.AdminReportesScreen
 import com.example.electromechanics.ui.screen.RecoveryScreen
+import com.example.electromechanics.ui.screen.PerfilScreen
 import com.example.electromechanics.data.remote.SessionManager
 
 object Routes {
@@ -29,6 +30,7 @@ object Routes {
     const val ADMIN_JORNADAS = "admin_jornadas"
     const val ADMIN_REPORTES = "admin_reportes"
     const val RECOVERY = "recovery"
+    const val PERFIL = "perfil"
 }
 
 @Composable
@@ -116,6 +118,9 @@ fun AppNavigation() {
                 },
                 onJornada = {
                     navController.navigate(Routes.JORNADA)
+                },
+                onPerfil = {
+                    navController.navigate(Routes.PERFIL)
                 }
             )
         }
@@ -139,6 +144,17 @@ fun AppNavigation() {
                         }
                         launchSingleTop = true
                     }
+                },
+                onPerfil = {
+                    navController.navigate(Routes.PERFIL)
+                }
+            )
+        }
+
+        composable(Routes.PERFIL) {
+            PerfilScreen(
+                onVolver = {
+                    navController.popBackStack()
                 }
             )
         }

@@ -31,7 +31,8 @@ import com.example.electromechanics.ui.components.WeatherCard
 fun HomeScreen(
     onLogout: () -> Unit,
     onReporte: () -> Unit,
-    onJornada: () -> Unit
+    onJornada: () -> Unit,
+    onPerfil: () -> Unit
 ) {
     Scaffold(
         topBar = { Header("ELECTROMECHANICS") },
@@ -121,6 +122,13 @@ fun HomeScreen(
                         Text("Subir reporte")
                     }
                 }
+            }
+
+            OutlinedButton(
+                onClick = onPerfil,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Mi perfil")
             }
 
             OutlinedButton(

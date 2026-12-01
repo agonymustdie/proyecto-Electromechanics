@@ -21,9 +21,19 @@ object ApiConfig {
 }
 
 data class CredencialesRequest(val rut: String, val password: String)
-data class UsuarioDto(val id: String, val rut: String, val nombre: String?, val correo: String?, val rol: String)
+
+data class UsuarioDto(
+    val id: String,
+    val rut: String,
+    val nombre: String?,
+    val correo: String?,
+    val rol: String
+)
+
 data class LoginResponseDto(val token: String, val usuario: UsuarioDto)
+
 data class IniciarJornadaRequest(val latitud: Double?, val longitud: Double?)
+
 data class JornadaDto(
     val id: Long,
     val usuarioId: String,
@@ -33,9 +43,17 @@ data class JornadaDto(
     val latitud: Double?,
     val longitud: Double?
 )
-data class CrearReporteRequest(val titulo: String, val descripcion: String, val imagenUrl: String? = null)
+
+data class CrearReporteRequest(
+    val titulo: String,
+    val descripcion: String,
+    val imagenUrl: String? = null
+)
+
 data class EstadoReporteRequest(val estado: String)
+
 data class ImagenResponseDto(val imagenUrl: String)
+
 data class ReporteDto(
     val id: Long,
     val usuarioId: String,
@@ -89,27 +107,45 @@ interface ReporteApi {
     suspend fun crear(@Body request: CrearReporteRequest): ReporteDto
 
     @PATCH("api/v1/reportes/{id}/estado")
-    suspend fun cambiarEstado(@Path("id") id: Long, @Body request: EstadoReporteRequest): ReporteDto
+    suspend fun cambiarEstado(
+        @Path("id") id: Long,
+        @Body request: EstadoReporteRequest
+    ): ReporteDto
 }
 
 object SessionManager {
+
     var token: String? = null
         private set
+
     var rol: String? = null
         private set
+
     var usuarioId: String? = null
+        private set
+
+    var usuario: UsuarioDto? = null
         private set
 
     fun iniciarSesion(respuesta: LoginResponseDto) {
         token = respuesta.token
         rol = respuesta.usuario.rol
         usuarioId = respuesta.usuario.id
+        usuario = respuesta.usuario
+    }
+
+    fun actualizarPerfil(nombre: String?, correo: String?) {
+        usuario = usuario?.copy(
+            nombre = nombre,
+            correo = correo
+        )
     }
 
     fun cerrarSesion() {
         token = null
         rol = null
         usuarioId = null
+        usuario = null
     }
 
     val esSupervisor: Boolean get() = rol == "SUPERVISOR"
@@ -119,7 +155,9 @@ object ApiClient {
     private val httpClient = OkHttpClient.Builder()
         .addInterceptor { chain ->
             val builder = chain.request().newBuilder()
-            SessionManager.token?.let { builder.header("Authorization", "Bearer $it") }
+            SessionManager.token?.let {
+                builder.header("Authorization", "Bearer $it")
+            }
             chain.proceed(builder.build())
         }
         .build()
