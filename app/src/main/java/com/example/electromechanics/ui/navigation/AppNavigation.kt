@@ -14,6 +14,7 @@ import com.example.electromechanics.ui.screen.AdminScreen
 import com.example.electromechanics.ui.screen.UsuariosScreen
 import com.example.electromechanics.ui.screen.AdminJornadasScreen
 import com.example.electromechanics.ui.screen.AdminReportesScreen
+import com.example.electromechanics.ui.screen.RecoveryScreen
 import com.example.electromechanics.data.remote.SessionManager
 
 object Routes {
@@ -27,6 +28,7 @@ object Routes {
     const val USUARIOS = "usuarios"
     const val ADMIN_JORNADAS = "admin_jornadas"
     const val ADMIN_REPORTES = "admin_reportes"
+    const val RECOVERY = "recovery"
 }
 
 @Composable
@@ -55,6 +57,9 @@ fun AppNavigation() {
                 onNavigateToRegister = {
                     navController.navigate(Routes.REGISTER)
                 },
+                onNavigateToRecovery = {
+                    navController.navigate(Routes.RECOVERY)
+                },
                 onLoginSuccess = { rol ->
                     val destino = when (rol.uppercase()) {
                         "SUPERVISOR" -> Routes.ADMIN
@@ -70,6 +75,14 @@ fun AppNavigation() {
                             launchSingleTop = true
                         }
                     }
+                }
+            )
+        }
+
+        composable(Routes.RECOVERY) {
+            RecoveryScreen(
+                onNavigateBack = {
+                    navController.popBackStack()
                 }
             )
         }
