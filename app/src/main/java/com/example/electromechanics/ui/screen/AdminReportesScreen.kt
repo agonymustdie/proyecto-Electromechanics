@@ -2,6 +2,7 @@ package com.example.electromechanics.ui.screen
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,12 +13,18 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -26,6 +33,44 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.electromechanics.ui.components.Footer
 import com.example.electromechanics.ui.components.Header
 import com.example.electromechanics.ui.viewmodel.AdminReportesViewModel
+
+private val ESTADOS_REPORTE = listOf("PENDIENTE", "EN_PROCESO", "RESUELTO")
+@Composable
+private fun SelectorEstado(
+    estadoActual: String,
+    habilitado: Boolean,
+    onCambiar: (String) -> Unit
+) {
+    var abierto by remember { mutableStateOf(false) }
+
+    Box(modifier = Modifier.fillMaxWidth()) {
+        Button(
+            enabled = habilitado,
+            onClick = { abierto = true },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Cambiar estado ▼")
+        }
+
+        DropdownMenu(
+            expanded = abierto,
+            onDismissRequest = { abierto = false }
+        ) {
+            ESTADOS_REPORTE.forEach { estado ->
+                DropdownMenuItem(
+                    text = {
+                        Text(if (estado == estadoActual) "$estado (actual)" else estado)
+                    },
+                    enabled = estado != estadoActual,
+                    onClick = {
+                        abierto = false
+                        onCambiar(estado)
+                    }
+                )
+            }
+        }
+    }
+}
 
 @Composable
 fun AdminReportesScreen(
@@ -86,6 +131,14 @@ fun AdminReportesScreen(
                         Text("Descripción: ${reporte.descripcion}")
                         Text("Fecha: ${reporte.fechaCreacion}")
                         Text("Estado: ${reporte.estado}")
+
+                        SelectorEstado(
+                            estadoActual = reporte.estado,
+                            habilitado = !viewModel.cargando,
+                            onCambiar = { nuevoEstado ->
+                                viewModel.cambiarEstado(reporte.id, nuevoEstado)
+                            }
+                        )
 
                         val imagenUrl = reporte.imagenUrl
 

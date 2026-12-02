@@ -17,13 +17,15 @@ import retrofit2.http.Path
 // Emulador Android: 10.0.2.2 apunta al PC que ejecuta Docker.
 // En un telefono fisico, sustituir por la IP LAN del PC.
 object ApiConfig {
-    const val HOST = "10.0.2.2"
+    const val HOST = "192.168.1.5" //10.0.2.2
 }
 
 data class CredencialesRequest(val rut: String, val password: String)
 data class UsuarioDto(val id: String, val rut: String, val nombre: String?, val correo: String?, val rol: String)
 data class LoginResponseDto(val token: String, val usuario: UsuarioDto)
 data class IniciarJornadaRequest(val latitud: Double?, val longitud: Double?)
+
+data class CambiarRolRequest(val rol: String)
 data class JornadaDto(
     val id: Long,
     val usuarioId: String,
@@ -47,6 +49,9 @@ data class ReporteDto(
 )
 
 interface UsuarioApi {
+
+    @PATCH("api/v1/usuarios/{id}/rol")
+    suspend fun cambiarRol(@Path("id") id: String, @Body request: CambiarRolRequest): UsuarioDto
     @POST("api/v1/usuarios/registro")
     suspend fun registrar(@Body request: CredencialesRequest): UsuarioDto
 

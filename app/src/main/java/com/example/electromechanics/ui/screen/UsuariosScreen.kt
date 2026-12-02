@@ -2,8 +2,10 @@ package com.example.electromechanics.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -24,6 +26,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.electromechanics.data.remote.ApiClient
+import com.example.electromechanics.data.remote.CambiarRolRequest
+import com.example.electromechanics.data.remote.SessionManager
 import com.example.electromechanics.data.remote.UsuarioDto
 import com.example.electromechanics.data.remote.mensajeApi
 import com.example.electromechanics.ui.components.Footer
@@ -52,6 +56,26 @@ fun UsuariosScreen(onVolver: () -> Unit) {
         }
     }
 
+    fun cambiarRol(usuario: UsuarioDto) {
+        if (cargando) return
+        val nuevoRol = if (usuario.rol == "SUPERVISOR") "TRABAJADOR" else "SUPERVISOR"
+        scope.launch {
+            cargando = true
+            try {
+                val actualizado = ApiClient.usuarios.cambiarRol(
+                    usuario.id,
+                    CambiarRolRequest(nuevoRol)
+                )
+                usuarios = usuarios.map { if (it.id == actualizado.id) actualizado else it }
+                error = null
+            } catch (e: Exception) {
+                error = mensajeApi(e)
+            } finally {
+                cargando = false
+            }
+        }
+    }
+
     LaunchedEffect(Unit) { cargar() }
 
     Scaffold(
@@ -59,24 +83,42 @@ fun UsuariosScreen(onVolver: () -> Unit) {
         bottomBar = { Footer() }
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding)
-                .verticalScroll(rememberScrollState()).padding(16.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             TextButton(onClick = onVolver) { Text("← Volver") }
             Text("Usuarios registrados", style = MaterialTheme.typography.headlineSmall)
+
             if (cargando) CircularProgressIndicator()
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+
             usuarios.forEach { usuario ->
+                val esYo = usuario.id == SessionManager.usuarioId
+                val nuevoRol = if (usuario.rol == "SUPERVISOR") "TRABAJADOR" else "SUPERVISOR"
+
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text("RUT: ${usuario.rut}")
                         Text("Rol: ${usuario.rol}")
                         Text("ID: ${usuario.id}", style = MaterialTheme.typography.bodySmall)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Button(
+                            enabled = !cargando && !esYo,
+                            onClick = { cambiarRol(usuario) },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(if (esYo) "Tu propio rol" else "Pasar a $nuevoRol")
+                        }
                     }
                 }
             }
+
             if (usuarios.isEmpty() && !cargando) Text("No hay usuarios para mostrar.")
+
             Button(enabled = !cargando, onClick = { cargar() }) { Text("Actualizar") }
         }
     }

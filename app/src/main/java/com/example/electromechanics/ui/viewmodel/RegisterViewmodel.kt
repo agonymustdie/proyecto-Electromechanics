@@ -54,6 +54,7 @@ class RegisterViewmodel : ViewModel() {
                 uiState = uiState.copy(errorMessage = null)
                 onSuccess()
             } catch (e: Exception) {
+                android.util.Log.e("REGISTRO", "error", e)
                 uiState = uiState.copy(errorMessage = mensajeApi(e))
             } finally {
                 cargando = false
