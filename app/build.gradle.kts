@@ -49,6 +49,7 @@ android {
             enableUnitTestCoverage = true
         }
         release {
+            signingConfig = signingConfigs.getByName("debug")
             if (keystoreFile.exists()) {
                 signingConfig = signingConfigs.getByName("release")
             }
