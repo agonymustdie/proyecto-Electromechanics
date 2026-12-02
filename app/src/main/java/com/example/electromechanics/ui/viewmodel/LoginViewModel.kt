@@ -1,4 +1,3 @@
-
 package com.example.electromechanics.ui.viewmodel
 
 import android.content.Context
@@ -7,16 +6,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.electromechanics.data.database.AppDatabase
+import com.example.electromechanics.data.remote.ApiClient
+import com.example.electromechanics.data.remote.CredencialesRequest
+import com.example.electromechanics.data.remote.SessionManager
+import com.example.electromechanics.data.remote.mensajeApi
 import com.example.electromechanics.model.LoginModel
-import kotlinx.coroutines.launch
 import com.example.electromechanics.util.RutValidator
-class LoginViewModel : ViewModel() {
+import kotlinx.coroutines.launch
 
+class LoginViewModel : ViewModel() {
     var uiState by mutableStateOf(LoginModel())
         private set
-
     var errorMessage by mutableStateOf<String?>(null)
+        private set
+    var cargando by mutableStateOf(false)
         private set
 
     fun onRutChanged(rut: String) {
@@ -31,29 +34,29 @@ class LoginViewModel : ViewModel() {
 
     fun onLoginClick(context: Context, onSuccess: (String) -> Unit) {
         val rut = uiState.rut.trim()
-        val password = uiState.password.trim()
-
+        val password = uiState.password
         if (rut.isBlank() || password.isBlank()) {
             errorMessage = "Ingrese RUT y contraseña"
             return
         }
-
         if (!RutValidator.validarRut(rut)) {
             errorMessage = "El RUT ingresado no es válido"
             return
         }
-
+        if (cargando) return
+        cargando = true
         viewModelScope.launch {
-            val db = AppDatabase.getDatabase(context)
-            val user = db.userDao().getUserByRut(rut)
-
-            if (user != null && user.password == password) {
+            try {
+                val normalizado = rut.replace(".", "").replace("-", "").replace(" ", "").uppercase()
+                val respuesta = ApiClient.usuarios.login(CredencialesRequest(normalizado, password))
+                SessionManager.iniciarSesion(respuesta)
                 errorMessage = null
-                onSuccess(user.rol)
-            } else {
-                errorMessage = "RUT o contraseña incorrectos"
+                onSuccess(respuesta.usuario.rol)
+            } catch (e: Exception) {
+                errorMessage = mensajeApi(e)
+            } finally {
+                cargando = false
             }
         }
     }
-
 }

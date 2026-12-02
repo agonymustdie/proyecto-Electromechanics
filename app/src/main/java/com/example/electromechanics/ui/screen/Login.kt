@@ -17,6 +17,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,8 +40,9 @@ import com.example.electromechanics.ui.viewmodel.LoginViewModel
 fun LoginScreen(
     onNavigateToRegister: () -> Unit,
     onLoginSuccess: (String) -> Unit,
+    onNavigateToRecovery: () -> Unit,
     viewModel: LoginViewModel = viewModel()
-){
+) {
     val state = viewModel.uiState
     val context = LocalContext.current
 
@@ -76,7 +78,9 @@ fun LoginScreen(
             }
 
             Spacer(modifier = Modifier.height(32.dp))
+
             val errorMessage = viewModel.errorMessage
+
             OutlinedTextField(
                 value = state.rut,
                 onValueChange = { viewModel.onRutChanged(it) },
@@ -106,9 +110,18 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.height(40.dp))
+            TextButton(
+                onClick = onNavigateToRecovery,
+                enabled = !viewModel.cargando,
+                modifier = Modifier.align(Alignment.End)
+            ) {
+                Text("¿Olvidaste tu contraseña?")
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             Button(
+                enabled = !viewModel.cargando,
                 onClick = {
                     viewModel.onLoginClick(context) { rol ->
                         Toast.makeText(

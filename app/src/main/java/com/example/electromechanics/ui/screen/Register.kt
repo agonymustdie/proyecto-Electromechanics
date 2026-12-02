@@ -97,6 +97,7 @@ fun Register(
             Spacer(modifier = Modifier.height(100.dp))
             // Botón de Registro
             Button(
+                enabled = !viewModel.cargando,
                 onClick = {
                     viewModel.onRegisterClick(context) {
                         Toast.makeText(
