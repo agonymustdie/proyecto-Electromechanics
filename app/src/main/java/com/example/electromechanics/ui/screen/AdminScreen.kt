@@ -1,6 +1,8 @@
 package com.example.electromechanics.ui.screen
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -11,7 +13,8 @@ fun AdminScreen(
     onEmpleadosClick: () -> Unit,
     onJornadasClick: () -> Unit,
     onReportesClick: () -> Unit,
-    onCerrarSesion: () -> Unit
+    onCerrarSesion: () -> Unit,
+    onPerfil: () -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -34,6 +37,7 @@ fun AdminScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .verticalScroll(rememberScrollState())
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -65,7 +69,14 @@ fun AdminScreen(
                 onClick = onReportesClick
             )
 
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedButton(
+                onClick = onPerfil,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Mi perfil")
+            }
 
             OutlinedButton(
                 onClick = onCerrarSesion,

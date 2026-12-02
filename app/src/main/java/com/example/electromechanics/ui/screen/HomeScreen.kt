@@ -25,12 +25,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.electromechanics.ui.components.Footer
 import com.example.electromechanics.ui.components.Header
+import com.example.electromechanics.ui.components.WeatherCard
 
 @Composable
 fun HomeScreen(
     onLogout: () -> Unit,
     onReporte: () -> Unit,
-    onJornada: () -> Unit
+    onJornada: () -> Unit,
+    onPerfil: () -> Unit
 ) {
     Scaffold(
         topBar = { Header("ELECTROMECHANICS") },
@@ -55,6 +57,8 @@ fun HomeScreen(
                 text = "Bienvenido a tu panel de trabajo",
                 style = MaterialTheme.typography.bodyMedium
             )
+
+            WeatherCard()
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -118,6 +122,13 @@ fun HomeScreen(
                         Text("Subir reporte")
                     }
                 }
+            }
+
+            OutlinedButton(
+                onClick = onPerfil,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Mi perfil")
             }
 
             OutlinedButton(
