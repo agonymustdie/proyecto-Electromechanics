@@ -36,6 +36,14 @@ data class IniciarJornadaRequest(val latitud: Double?, val longitud: Double?)
 
 data class CambiarRolRequest(val rol: String)
 
+data class ActualizarPerfilRequest(val nombre: String?, val correo: String?)
+
+data class RecuperarRequest(val rut: String)
+
+data class RestablecerRequest(val rut: String, val codigo: String, val nuevaPassword: String)
+
+data class MensajeDto(val mensaje: String? = null)
+
 data class JornadaDto(
     val id: Long,
     val usuarioId: String,
@@ -71,6 +79,9 @@ interface UsuarioApi {
     @PATCH("api/v1/usuarios/{id}/rol")
     suspend fun cambiarRol(@Path("id") id: String, @Body request: CambiarRolRequest): UsuarioDto
 
+    @PUT("api/v1/usuarios/{id}")
+    suspend fun actualizarPerfil(@Path("id") id: String, @Body request: ActualizarPerfilRequest): UsuarioDto
+
     @POST("api/v1/usuarios/registro")
     suspend fun registrar(@Body request: CredencialesRequest): UsuarioDto
 
@@ -79,6 +90,12 @@ interface UsuarioApi {
 
     @GET("api/v1/usuarios")
     suspend fun listar(): List<UsuarioDto>
+
+    @POST("api/v1/usuarios/recuperar")
+    suspend fun solicitarRecuperacion(@Body request: RecuperarRequest): MensajeDto
+
+    @POST("api/v1/usuarios/restablecer")
+    suspend fun restablecer(@Body request: RestablecerRequest): MensajeDto
 }
 
 interface JornadaApi {

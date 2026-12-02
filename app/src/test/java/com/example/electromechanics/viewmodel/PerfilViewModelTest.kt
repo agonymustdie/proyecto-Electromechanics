@@ -1,20 +1,46 @@
-package com.example.electromechanics
+package com.example.electromechanics.viewmodel
 
+import com.example.electromechanics.ui.viewmodel.PerfilViewModel
+
+import com.example.electromechanics.data.remote.ApiClient
 import com.example.electromechanics.data.remote.LoginResponseDto
 import com.example.electromechanics.data.remote.SessionManager
+import com.example.electromechanics.data.remote.UsuarioApi
 import com.example.electromechanics.data.remote.UsuarioDto
-import com.example.electromechanics.ui.viewmodel.PerfilViewModel
+import io.mockk.coEvery
+import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import org.junit.After
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class PerfilViewModelTest {
 
     private lateinit var viewModel: PerfilViewModel
+    private val dispatcher = StandardTestDispatcher()
+    private val usuarioApi = mockk<UsuarioApi>()
 
     @Before
     fun setup() {
+        Dispatchers.setMain(dispatcher)
+        mockkObject(ApiClient)
+
+        coEvery { ApiClient.usuarios } returns usuarioApi
+
         SessionManager.iniciarSesion(
             LoginResponseDto(
                 token = "token-prueba",
@@ -34,6 +60,8 @@ class PerfilViewModelTest {
     @After
     fun tearDown() {
         SessionManager.cerrarSesion()
+        unmockkObject(ApiClient)
+        Dispatchers.resetMain()
     }
 
     @Test
@@ -148,5 +176,62 @@ class PerfilViewModelTest {
         assertEquals("nuevo@example.com", perfil.correo)
         assertEquals("123456785", perfil.rut)
         assertEquals("TRABAJADOR", perfil.rol)
+    }
+
+    @Test
+    fun guardarCambiosExitoso() = runTest(dispatcher) {
+        val dtoRespuesta = UsuarioDto(
+            id = "1",
+            rut = "123456785",
+            nombre = "Nombre Editado",
+            correo = "editado@example.com",
+            rol = "TRABAJADOR"
+        )
+        coEvery { usuarioApi.actualizarPerfil("1", any()) } returns dtoRespuesta
+
+        viewModel.onNombreChanged("Nombre Editado")
+        viewModel.onCorreoChanged("editado@example.com")
+
+        viewModel.guardarCambios()
+        advanceUntilIdle()
+
+        assertEquals("Perfil actualizado con éxito.", viewModel.mensaje)
+        assertEquals("Nombre Editado", SessionManager.usuario?.nombre)
+        assertEquals("editado@example.com", SessionManager.usuario?.correo)
+    }
+
+    @Test
+    fun guardarCambiosErrorApi() = runTest(dispatcher) {
+        coEvery { usuarioApi.actualizarPerfil("1", any()) } throws IOException("Error de red")
+
+        viewModel.onNombreChanged("Nombre Editado")
+        viewModel.onCorreoChanged("editado@example.com")
+
+        viewModel.guardarCambios()
+        advanceUntilIdle()
+
+        assertEquals("No se pudo conectar con el servidor. Revisa Docker y la dirección IP.", viewModel.mensaje)
+        assertEquals("Usuario Prueba", SessionManager.usuario?.nombre)
+    }
+
+    @Test
+    fun guardarCambiosInvalido() {
+        viewModel.onNombreChanged("")
+
+        viewModel.guardarCambios()
+
+        assertEquals("Ingrese su nombre", viewModel.nombreError)
+    }
+
+    @Test
+    fun guardarCambiosSinSesion() {
+        SessionManager.cerrarSesion()
+
+        val perfil = PerfilViewModel()
+        perfil.onNombreChanged("Juan Perez")
+        perfil.onCorreoChanged("juan@example.com")
+        perfil.guardarCambios()
+
+        assertEquals("No hay una sesión activa.", perfil.mensaje)
     }
 }

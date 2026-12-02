@@ -7,20 +7,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -37,8 +35,6 @@ fun PerfilScreen(
     onVolver: () -> Unit,
     viewModel: PerfilViewModel = viewModel()
 ) {
-    var mensaje by remember { mutableStateOf<String?>(null) }
-
     Scaffold(
         topBar = { Header("ELECTROMECHANICS") },
         bottomBar = { Footer() }
@@ -93,10 +89,7 @@ fun PerfilScreen(
 
             OutlinedTextField(
                 value = viewModel.nombre,
-                onValueChange = {
-                    viewModel.onNombreChanged(it)
-                    mensaje = null
-                },
+                onValueChange = { viewModel.onNombreChanged(it) },
                 label = { Text("Nombre") },
                 isError = viewModel.nombreError != null,
                 supportingText = {
@@ -112,10 +105,7 @@ fun PerfilScreen(
 
             OutlinedTextField(
                 value = viewModel.correo,
-                onValueChange = {
-                    viewModel.onCorreoChanged(it)
-                    mensaje = null
-                },
+                onValueChange = { viewModel.onCorreoChanged(it) },
                 label = { Text("Correo electrónico") },
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Email
@@ -133,28 +123,31 @@ fun PerfilScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Button(
-                onClick = {
-                    mensaje = if (viewModel.validarFormulario()) {
-                        "El servicio de actualización aún no está disponible."
-                    } else {
-                        null
-                    }
-                },
-                enabled = viewModel.rut.isNotBlank(),
+                onClick = { viewModel.guardarCambios() },
+                enabled = viewModel.rut.isNotBlank() && !viewModel.cargando,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)
             ) {
-                Text("Guardar cambios")
+                if (viewModel.cargando) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text("Guardar cambios")
+                }
             }
 
-            mensaje?.let {
+            viewModel.mensaje?.let { msg ->
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = it,
+                    text = msg,
                     textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
 

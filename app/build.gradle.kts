@@ -49,6 +49,12 @@ android {
             enableUnitTestCoverage = true
         }
         release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "src/main/keepRules/rules.keep"
+            )
             signingConfig = signingConfigs.getByName("debug")
             if (keystoreFile.exists()) {
                 signingConfig = signingConfigs.getByName("release")
@@ -62,6 +68,9 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+    }
+    testOptions {
+        unitTests.isReturnDefaultValues = true
     }
     buildFeatures {
         compose = true

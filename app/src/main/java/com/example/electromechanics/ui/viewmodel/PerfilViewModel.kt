@@ -4,7 +4,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.electromechanics.data.remote.ActualizarPerfilRequest
+import com.example.electromechanics.data.remote.ApiClient
 import com.example.electromechanics.data.remote.SessionManager
+import com.example.electromechanics.data.remote.mensajeApi
+import kotlinx.coroutines.launch
 
 class PerfilViewModel : ViewModel() {
 
@@ -30,14 +35,22 @@ class PerfilViewModel : ViewModel() {
     var correoError by mutableStateOf<String?>(null)
         private set
 
+    var mensaje by mutableStateOf<String?>(null)
+        private set
+
+    var cargando by mutableStateOf(false)
+        private set
+
     fun onNombreChanged(value: String) {
         nombre = value
         nombreError = null
+        mensaje = null
     }
 
     fun onCorreoChanged(value: String) {
         correo = value
         correoError = null
+        mensaje = null
     }
 
     fun validarFormulario(): Boolean {
@@ -56,5 +69,43 @@ class PerfilViewModel : ViewModel() {
         }
 
         return nombreError == null && correoError == null
+    }
+
+    fun guardarCambios() {
+        mensaje = null
+        if (!validarFormulario()) return
+
+        val id = SessionManager.usuarioId
+        if (id.isNullOrBlank()) {
+            mensaje = "No hay una sesión activa."
+            return
+        }
+
+        if (cargando) return
+        cargando = true
+
+        val nombreTrim = nombre.trim()
+        val correoTrim = correo.trim()
+
+        viewModelScope.launch {
+            try {
+                val usuarioActualizado = ApiClient.usuarios.actualizarPerfil(
+                    id = id,
+                    request = ActualizarPerfilRequest(
+                        nombre = nombreTrim,
+                        correo = correoTrim
+                    )
+                )
+                SessionManager.actualizarPerfil(
+                    nombre = usuarioActualizado.nombre,
+                    correo = usuarioActualizado.correo
+                )
+                mensaje = "Perfil actualizado con éxito."
+            } catch (e: Exception) {
+                mensaje = mensajeApi(e)
+            } finally {
+                cargando = false
+            }
+        }
     }
 }
